@@ -59,17 +59,21 @@ const WhyUs = () => {
                                 Misión
                             </h3>
                             <p className="mb-6">
-                                Proveer soluciones profesionales de infraestructura de red que
-                                garanticen conectividad confiable, escalable y de alto
-                                rendimiento para nuestros clientes.
+                                Garantizar la continuidad y calidad de la conectividad
+                                digital en los clientes, apoyándose en la aplicación
+                                rigurosa de buenas prácticas internacionales en
+                                infraestructura de redes. Proveer soluciones técnicas
+                                especializadas que optimicen la operación y escalabilidad
+                                de las redes de datos.
                             </p>
                             <h3 className="text-2xl font-bold mb-4">
                                 Visión
                             </h3>
                             <p>
-                                Ser referentes en innovación y calidad en el sector de
-                                infraestructura de telecomunicaciones a nivel nacional e
-                                internacional.
+                                Consolidar presencia en el mercado nacional e internacional,
+                                ejecutando proyectos reconocidos por su alto estándar técnico
+                                y la satisfacción del cliente. Ser referentes en innovación y
+                                calidad en el sector de infraestructura de telecomunicaciones.
                             </p>
                         </div>
                     </motion.div>

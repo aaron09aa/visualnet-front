@@ -48,7 +48,7 @@ const Header = () => {
                         onMouseLeave={handleLogoTouchEnd}
                     >
                         <img
-                            src="https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/logo.png"
+                            src="https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/logo%20(2).png"
                             alt="VisualNet Solutions"
                             className="h-10 w-auto"
                         />
@@ -57,7 +57,7 @@ const Header = () => {
                                 VisualNet Solutions
                             </span>
                             <span className="text-xs text-gray-500 dark:text-gray-400">
-                                Infraestructura de Red
+                                Cableado Estructural y instalaciones
                             </span>
                         </div>
                     </Link>

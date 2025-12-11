@@ -31,7 +31,7 @@ const LoadingScreen = () => {
                     >
                         {/* Logo animado */}
                         <motion.img
-                            src="https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/logo.png"
+                            src="https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/logo%20(2).png"
                             alt="VisualNet Solutions"
                             className="h-24 w-auto mx-auto mb-6 filter drop-shadow-2xl"
                             animate={{
