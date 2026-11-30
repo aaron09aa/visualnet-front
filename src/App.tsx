@@ -33,7 +33,8 @@ function App() {
                     </Route>
 
                     {/* Login */}
-                    // ruta de /login
+                    {/* Acceso administrativo */}
+                    <Route path="/login" element={<Login />} />
                     <Route path="/secret-admin-login-2025" element={<Login />} />
 
                     {/* Rutas de administración */}

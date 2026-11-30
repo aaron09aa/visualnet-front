@@ -19,7 +19,7 @@ const Login = () => {
         try {
             await signIn(email, password);
             navigate('/admin');
-        } catch (err: any) {
+        } catch (err) {
             setError('Email o contraseña incorrectos');
             console.error(err);
         } finally {

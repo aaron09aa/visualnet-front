@@ -1,3 +1,4 @@
+import { saveAndNotify } from '../../lib/saveAndNotify';
 import { useState } from "react";
 import { supabase } from "../../lib/supabase";
 import emailjs from '@emailjs/browser';
@@ -5,6 +6,7 @@ import { Upload, X, FileText } from 'lucide-react';
 
 const ContactForm = () => {
     const [sent, setSent] = useState(false);
+    const [emailWarning, setEmailWarning] = useState(false);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
     const [file, setFile] = useState<File | null>(null);
@@ -74,6 +76,7 @@ const ContactForm = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
+        setEmailWarning(false);
         setError("");
 
         try {
@@ -91,25 +94,25 @@ const ContactForm = () => {
                 attachmentType = file.type;
             }
 
-            // 2. Guardar en Supabase
-            const { error: supabaseError } = await supabase
-                .from('contact_messages')
-                .insert([{
-                    name: data.name,
-                    email: data.email,
-                    phone: data.phone,
-                    company: data.company,
-                    project_type: data.project_type,
-                    message: data.message,
-                    attachment_url: attachmentUrl,
-                    attachment_name: attachmentName,
-                    attachment_type: attachmentType,
-                }]);
+            const notified = await saveAndNotify(async () => {
+                // 2. Guardar en Supabase
+                const { error: supabaseError } = await supabase
+                    .from('contact_messages')
+                    .insert([{
+                        name: data.name,
+                        email: data.email,
+                        phone: data.phone,
+                        company: data.company,
+                        project_type: data.project_type,
+                        message: data.message,
+                        attachment_url: attachmentUrl,
+                        attachment_name: attachmentName,
+                        attachment_type: attachmentType,
+                    }]);
 
-            if (supabaseError) throw supabaseError;
+                if (supabaseError) throw supabaseError;
 
-            // 3. Enviar email con EmailJS
-            await emailjs.send(
+            }, () => emailjs.send(
                 import.meta.env.VITE_EMAILJS_SERVICE_ID,
                 import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
                 {
@@ -122,14 +125,14 @@ const ContactForm = () => {
                     attachment: attachmentUrl ? `Archivo adjunto: ${attachmentName}` : 'Sin adjuntos',
                 },
                 import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-            );
-
-            console.log("Mensaje enviado exitosamente");
+            ));
+            setEmailWarning(!notified);
+            console.log('Mensaje guardado exitosamente');
             setSent(true);
             setTimeout(() => setSent(false), 5000);
             setData({ name: "", email: "", phone: "", company: "", project_type: "", message: "" });
             setFile(null);
-        } catch (err: any) {
+        } catch (err) {
             console.error("Error:", err);
             setError("Hubo un error al enviar el mensaje. Intenta de nuevo.");
         } finally {
@@ -147,6 +150,8 @@ const ContactForm = () => {
                         ¡Mensaje enviado con éxito! Recibirás una respuesta pronto.
                     </div>
                 )}
+
+                {emailWarning && <p role="status" className="mb-4 text-amber-700">Tu mensaje quedó guardado, pero no pudimos enviar la notificación por correo. No necesitas enviarlo de nuevo.</p>}
 
                 {error && (
                     <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">

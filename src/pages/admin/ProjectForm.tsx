@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { ArrowLeft, Save } from 'lucide-react';
@@ -21,13 +21,7 @@ const ProjectForm = () => {
         features: ['', '', ''],
     });
 
-    useEffect(() => {
-        if (id) {
-            fetchProject();
-        }
-    }, [id]);
-
-    const fetchProject = async () => {
+    const fetchProject = useCallback(async () => {
         try {
             const { data, error } = await supabase
                 .from('projects')
@@ -45,7 +39,11 @@ const ProjectForm = () => {
         } catch (error) {
             console.error('Error al cargar proyecto:', error);
         }
-    };
+    }, [id]);
+
+    useEffect(() => {
+        if (id) void fetchProject();
+    }, [id, fetchProject]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value } = e.target;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase.ts';
-import { MessageSquare, FolderOpen, TrendingUp, Users } from 'lucide-react';
+import { MessageSquare, FolderOpen, TrendingUp } from 'lucide-react';
 
 const Dashboard = () => {
     const [stats, setStats] = useState({

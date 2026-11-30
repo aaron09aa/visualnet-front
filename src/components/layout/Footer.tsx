@@ -1,4 +1,4 @@
-import {Mail, Phone, MapPin, Linkedin, Facebook, Instagram, Network} from 'lucide-react';
+import {Mail, Phone, MapPin, Linkedin, Facebook, Instagram} from 'lucide-react';
 
 const Footer = () => {
     return (
