@@ -22,7 +22,7 @@ const Chatbot = () => {
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     //const API_URL = 'http://localhost:3001'; // local
-    const API_URL = import.meta.env.VITE_API_URL; // ya no apuntar a localhost
+    const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replace(/\/$/, ''); // ya no apuntar a localhost
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -35,14 +35,15 @@ const Chatbot = () => {
     const getAIResponse = async (userMessage: string) => {
         try {
             //const response = await fetch(`${API_URL}/api/chat`, { //**local** lo unico que cambia por ahora con respecto al repo son las 2 // del inicio y este texto solo tiene va **local**
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/chat`, {
+            const response = await fetch(`${API_URL}/api/chat`, {
                 method: 'POST',
+                signal: AbortSignal.timeout(25000),
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
                     message: userMessage,
-                    conversationHistory: messages.slice(1) // Excluir mensaje de bienvenida
+                    conversationHistory: messages.slice(1).slice(-20) // Excluir mensaje de bienvenida
                 }),
             });
 
@@ -202,6 +203,7 @@ const Chatbot = () => {
                         <div className="flex gap-2">
                             <input
                                 type="text"
+                                maxLength={2000}
                                 value={inputValue}
                                 onChange={(e) => setInputValue(e.target.value)}
                                 onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}

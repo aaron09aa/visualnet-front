@@ -1,3 +1,4 @@
+import { hasAdminRole } from '../lib/access';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -6,7 +7,7 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
-    const { user, loading } = useAuth();
+    const { user, loading, signOut } = useAuth();
 
     if (loading) {
         return (
@@ -20,6 +21,15 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
         return <Navigate to="/login" replace />;
     }
 
+    if (!hasAdminRole(user)) {
+        return (
+            <main className="p-8 text-center">
+                <h1>Acceso restringido</h1>
+                <p>Tu cuenta no tiene permisos de administración.</p>
+                <button onClick={() => void signOut()}>Cerrar sesión</button>
+            </main>
+        );
+    }
     return <>{children}</>;
 };
 
