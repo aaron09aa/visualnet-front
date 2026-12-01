@@ -23,6 +23,9 @@ dist-ssr
 *.sln
 *.sw?
 .env
+supabase/.temp/
+test-results/
+playwright-report/
 
 # dependencies
 node_modules/
