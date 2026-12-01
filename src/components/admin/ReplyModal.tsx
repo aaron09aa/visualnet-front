@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { X, Send, Upload, FileText } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 import { supabase } from '../../lib/supabase';
-import { useAuth } from '../../contexts/AuthContext';
+import { deliverReply } from '../../lib/delivery';
+import { quoteExtension, uploadQuote, signedQuote, EMAIL_LINK_SECONDS } from '../../lib/quotes';
 
 interface ReplyModalProps {
     message: {
@@ -21,7 +22,7 @@ const ReplyModal = ({ message, onClose, onSuccess }: ReplyModalProps) => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [file, setFile] = useState<File | null>(null);
-    const { user } = useAuth();
+    const sending = useRef(false);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
@@ -44,82 +45,49 @@ const ReplyModal = ({ message, onClose, onSuccess }: ReplyModalProps) => {
         }
     };
 
-    const uploadFile = async (file: File): Promise<string | null> => {
-        try {
-            const fileExt = file.name.split('.').pop();
-            const fileName = `respuesta_${Date.now()}.${fileExt}`;
-
-            const { error: uploadError } = await supabase.storage
-                .from('cotizaciones')
-                .upload(fileName, file);
-
-            if (uploadError) throw uploadError;
-
-            const { data: { publicUrl } } = supabase.storage
-                .from('cotizaciones')
-                .getPublicUrl(fileName);
-
-            return publicUrl;
-        } catch (err) {
-            console.error('Error al subir archivo:', err);
-            return null;
-        }
-    };
-
     const handleSend = async () => {
-        if (!replyText.trim()) {
-            setError('Por favor escribe una respuesta');
-            return;
-        }
-
-        setLoading(true);
-        setError('');
-
+        if (sending.current || !replyText.trim()) return;
+        sending.current = true; setLoading(true); setError('');
         try {
+            const attempt = crypto.randomUUID();
+            const path = file ? 'replies/' + message.id + '/' + attempt + '.' + quoteExtension(file, 10 * 1024 * 1024) : null;
             let attachmentUrl = '';
-
-            if (file) {
-                const url = await uploadFile(file);
-                if (!url) throw new Error('Error al subir archivo');
-                attachmentUrl = url;
+            // Prepare attachment before claiming: no email has been sent if this fails.
+            if (file && path) {
+                await uploadQuote(path, file);
+                attachmentUrl = await signedQuote(path, EMAIL_LINK_SECONDS);
             }
-
-            // Enviar email
-            await emailjs.send(
-                import.meta.env.VITE_EMAILJS_SERVICE_ID,
-                import.meta.env.VITE_EMAILJS_REPLY_TEMPLATE_ID,
-                {
-                    to_email: message.email,
-                    to_name: message.name,
-                    reply_message: replyText,
-                    project_type: message.project_type || 'No especificado',
-                    original_message: message.message,
-                    attachment_link: attachmentUrl ? `Archivo adjunto: ${attachmentUrl}` : '',
+            const result = await deliverReply({
+                claim: async () => {
+                    const { data, error } = await supabase.rpc('begin_reply', {
+                        p_message_id: message.id, p_attempt: attempt, p_text: replyText, p_path: path,
+                    });
+                    if (error) throw error;
+                    return data === true;
                 },
-                import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-            );
-
-            // Marcar como respondido
-            const { error: supabaseError } = await supabase
-                .from('contact_messages')
-                .update({
-                    replied: true,
-                    replied_at: new Date().toISOString(),
-                    replied_by: user?.email || 'Admin',
-                })
-                .eq('id', message.id);
-
-            if (supabaseError) throw supabaseError;
-
-            alert('Respuesta enviada exitosamente');
-            onSuccess();
-            onClose();
-        } catch (err) {
-            console.error('Error:', err);
-            setError('Error al enviar la respuesta. Intenta de nuevo.');
-        } finally {
-            setLoading(false);
-        }
+                send: () => emailjs.send(
+                    import.meta.env.VITE_EMAILJS_SERVICE_ID,
+                    import.meta.env.VITE_EMAILJS_REPLY_TEMPLATE_ID,
+                    { to_email: message.email, to_name: message.name,
+                        reply_message: replyText + (attachmentUrl ? '\n\nEl enlace del archivo vence en 7 días. Solicita uno nuevo si lo necesitas después.' : ''),
+                        project_type: message.project_type || 'No especificado', original_message: message.message,
+                        attachment_link: attachmentUrl ? 'Archivo adjunto (válido 7 días): ' + attachmentUrl : '' },
+                    import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+                ),
+                finish: async sent => {
+                    const { data, error } = await supabase.rpc('finish_reply', {
+                        p_message_id: message.id, p_attempt: attempt, p_sent: sent,
+                    });
+                    if (error) throw error;
+                    return data === true;
+                },
+            });
+            if (result === 'sent') alert('Email aceptado y respuesta registrada.');
+            else alert(result === 'blocked' ? 'Este mensaje ya tiene una respuesta o un envío pendiente. Revisa su estado.' : 'El resultado del envío necesita revisión. No lo reenvíes sin comprobar el historial de EmailJS o la carpeta Enviados.');
+            onSuccess(); onClose();
+        } catch {
+            setError('No se inició un nuevo envío. Actualiza el panel y comprueba el estado antes de reintentar.');
+        } finally { sending.current = false; setLoading(false); }
     };
 
     return (
@@ -127,7 +95,8 @@ const ReplyModal = ({ message, onClose, onSuccess }: ReplyModalProps) => {
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
                 <div className="p-6 border-b dark:border-gray-700 flex items-center justify-between">
                     <h3 className="text-2xl font-bold dark:text-white">Responder a {message.name}</h3>
-                    <button onClick={onClose} className="text-gray-500 hover:text-gray-700 dark:text-gray-400">
+                    <button disabled={loading}
+                            onClick={onClose} className="text-gray-500 hover:text-gray-700 dark:text-gray-400">
                         <X className="w-6 h-6" />
                     </button>
                 </div>
@@ -151,6 +120,8 @@ const ReplyModal = ({ message, onClose, onSuccess }: ReplyModalProps) => {
                             Tu respuesta:
                         </label>
                         <textarea
+                            maxLength={10000}
+                            disabled={loading}
                             value={replyText}
                             onChange={(e) => setReplyText(e.target.value)}
                             rows={8}
@@ -171,6 +142,7 @@ const ReplyModal = ({ message, onClose, onSuccess }: ReplyModalProps) => {
                                     <p className="text-sm text-gray-600 dark:text-gray-400">PDF o Excel (máx. 10MB)</p>
                                 </div>
                                 <input
+                                    disabled={loading}
                                     type="file"
                                     accept=".pdf,.xls,.xlsx"
                                     onChange={handleFileChange}
@@ -183,7 +155,7 @@ const ReplyModal = ({ message, onClose, onSuccess }: ReplyModalProps) => {
                                     <FileText className="w-5 h-5 text-primary" />
                                     <span className="text-sm dark:text-white">{file.name}</span>
                                 </div>
-                                <button onClick={() => setFile(null)} className="text-red-600">
+                                <button disabled={loading} onClick={() => setFile(null)} className="text-red-600">
                                     <X className="w-5 h-5" />
                                 </button>
                             </div>
@@ -198,6 +170,7 @@ const ReplyModal = ({ message, onClose, onSuccess }: ReplyModalProps) => {
 
                     <div className="flex gap-3">
                         <button
+                            disabled={loading}
                             onClick={onClose}
                             className="flex-1 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 py-3 rounded-lg font-semibold hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
                         >

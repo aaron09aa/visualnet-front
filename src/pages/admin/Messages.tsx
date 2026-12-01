@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Mail, Phone, Building2, Calendar, Trash2, Reply, CheckCircle } from 'lucide-react';
 import ReplyModal from '../../components/admin/ReplyModal';
-import { Paperclip, Download } from 'lucide-react';
+import QuoteLink from '../../components/admin/QuoteLink';
 
 interface Message {
     id: string;
@@ -17,6 +17,11 @@ interface Message {
     replied_at: string;
     replied_by: string;
     attachment_url: string | null;
+    attachment_path: string | null;
+    reply_state: 'idle' | 'sending' | 'uncertain' | 'sent';
+    reply_attempt: string | null;
+    reply_text: string | null;
+    reply_attachment_path: string | null;
     attachment_name: string | null;
 }
 
@@ -59,21 +64,15 @@ const Messages = () => {
         }
     };
 
-    const markAsReplied = async (id: string) => {
-        try {
-            const { error } = await supabase
-                .from('contact_messages')
-                .update({
-                    replied: true,
-                    replied_at: new Date().toISOString(),
-                })
-                .eq('id', id);
-
-            if (error) throw error;
-            fetchMessages();
-        } catch (error) {
-            console.error('Error al marcar como respondido:', error);
-        }
+    const resolveReply = async (message: Message, delivered: boolean) => {
+        if (!confirm(delivered
+            ? '¿Comprobaste en EmailJS o Enviados que este correo sí se envió? Solo se actualizará el registro.'
+            : '¿Comprobaste en EmailJS y Enviados que NO se envió? Esto permitirá un nuevo envío y podría duplicarlo si la comprobación es incorrecta.')) return;
+        const { data, error } = await supabase.rpc('resolve_reply', {
+            p_message_id: message.id, p_attempt: message.reply_attempt, p_delivered: delivered,
+        });
+        if (error || !data) alert('No se pudo cambiar el estado. Espera al menos dos minutos desde el intento y actualiza el panel.');
+        await fetchMessages();
     };
 
     if (loading) {
@@ -155,20 +154,14 @@ const Messages = () => {
 
                             <p className="text-gray-700 mb-4">{message.message}</p>
 
-                            {message.attachment_url && (
-                                <div className="mt-3 flex items-center gap-2 bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg">
-                                    <Paperclip className="w-5 h-5 text-blue-600" />
-                                    <a
-                                        href={message.attachment_url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-sm text-blue-600 hover:underline flex items-center gap-2"
-                                    >
-                                        <Download className="w-4 h-4" />
-                                        {message.attachment_name || 'Archivo adjunto'}
-                                    </a>
-                                </div>
-                            )}
+                            {(message.attachment_path || message.attachment_url) && <QuoteLink path={message.attachment_path || message.attachment_url!} name={message.attachment_name || 'Adjunto del cliente'} />}
+                            {message.reply_attachment_path && <QuoteLink path={message.reply_attachment_path} name="Cotización de respuesta" />}
+                            {['sending','uncertain'].includes(message.reply_state) && <div role="status" className="my-4 rounded bg-amber-50 p-4">
+                                <p>Envío pendiente de confirmar. Comprueba EmailJS o la carpeta Enviados antes de decidir. Espera dos minutos desde el intento.</p>
+                                <p className="whitespace-pre-wrap my-2">{message.reply_text}</p>
+                                <button onClick={() => void resolveReply(message, true)} className="underline mr-4">Confirmé que se envió</button>
+                                <button onClick={() => void resolveReply(message, false)} className="underline">Confirmé que NO se envió; permitir reintento</button>
+                            </div>}
 
                             <div className="flex items-center justify-between flex-wrap gap-4">
                                 <div className="flex items-center gap-2 text-sm text-gray-500">
@@ -185,6 +178,7 @@ const Messages = () => {
                                 {/* Botones mejorados */}
                                 <div className="flex flex-col sm:flex-row gap-2">
                                     <button
+                                        disabled={message.replied || message.reply_state !== 'idle'}
                                         onClick={() => setReplyingTo(message)}
                                         className="flex items-center justify-center gap-2 bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors"
                                     >
@@ -210,7 +204,7 @@ const Messages = () => {
                 <ReplyModal
                     message={replyingTo}
                     onClose={() => setReplyingTo(null)}
-                    onSuccess={() => markAsReplied(replyingTo.id)}
+                    onSuccess={() => void fetchMessages()}
                 />
             )}
         </div>

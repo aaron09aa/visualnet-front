@@ -1,10 +1,12 @@
-import { saveAndNotify } from '../../lib/saveAndNotify';
-import { useState } from "react";
+import { submitContactOnce } from '../../lib/delivery';
+import { contactRequest, quoteExtension, uploadQuote } from '../../lib/quotes';
+import { useState, useRef } from "react";
 import { supabase } from "../../lib/supabase";
 import emailjs from '@emailjs/browser';
 import { Upload, X, FileText } from 'lucide-react';
 
 const ContactForm = () => {
+    const sending = useRef(false);
     const [sent, setSent] = useState(false);
     const [emailWarning, setEmailWarning] = useState(false);
     const [error, setError] = useState("");
@@ -50,94 +52,40 @@ const ContactForm = () => {
         setFile(null);
     };
 
-    const uploadFile = async (file: File): Promise<string | null> => {
-        try {
-            const fileExt = file.name.split('.').pop();
-            const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-            const filePath = `${fileName}`;
-
-            const { error: uploadError } = await supabase.storage
-                .from('cotizaciones')
-                .upload(filePath, file);
-
-            if (uploadError) throw uploadError;
-
-            const { data: { publicUrl } } = supabase.storage
-                .from('cotizaciones')
-                .getPublicUrl(filePath);
-
-            return publicUrl;
-        } catch (err) {
-            console.error('Error al subir archivo:', err);
-            return null;
-        }
-    };
-
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setLoading(true);
-        setEmailWarning(false);
-        setError("");
-
+        if (sending.current) return;
+        sending.current = true;
+        setLoading(true); setEmailWarning(false); setError('');
         try {
-            let attachmentUrl = null;
-            let attachmentName = null;
-            let attachmentType = null;
-
-            // 1. Subir archivo si existe
-            if (file) {
-                attachmentUrl = await uploadFile(file);
-                if (!attachmentUrl) {
-                    throw new Error("Error al subir el archivo");
-                }
-                attachmentName = file.name;
-                attachmentType = file.type;
-            }
-
-            const notified = await saveAndNotify(async () => {
-                // 2. Guardar en Supabase
-                const { error: supabaseError } = await supabase
-                    .from('contact_messages')
-                    .insert([{
-                        name: data.name,
-                        email: data.email,
-                        phone: data.phone,
-                        company: data.company,
-                        project_type: data.project_type,
-                        message: data.message,
-                        attachment_url: attachmentUrl,
-                        attachment_name: attachmentName,
-                        attachment_type: attachmentType,
+            const extension = file ? quoteExtension(file, 5 * 1024 * 1024) : null;
+            const requestId = await contactRequest(data, file);
+            const path = file ? 'contact/' + requestId + '/' + requestId + '.' + extension : null;
+            if (file && path) await uploadQuote(path, file);
+            const result = await submitContactOnce({
+                insert: async () => {
+                    const { error } = await supabase.from('contact_messages').insert([{
+                        ...data, request_id: requestId, attachment_path: path,
+                        attachment_name: file?.name || null, attachment_type: file?.type || null,
                     }]);
-
-                if (supabaseError) throw supabaseError;
-
-            }, () => emailjs.send(
-                import.meta.env.VITE_EMAILJS_SERVICE_ID,
-                import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-                {
-                    from_name: data.name,
-                    from_email: data.email,
-                    phone: data.phone || 'No proporcionado',
-                    company: data.company || 'No proporcionada',
-                    project_type: data.project_type || 'No especificado',
-                    message: data.message,
-                    attachment: attachmentUrl ? `Archivo adjunto: ${attachmentName}` : 'Sin adjuntos',
+                    return error;
                 },
-                import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-            ));
-            setEmailWarning(!notified);
-            console.log('Mensaje guardado exitosamente');
+                notify: () => emailjs.send(
+                    import.meta.env.VITE_EMAILJS_SERVICE_ID,
+                    import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+                    { from_name: data.name, from_email: data.email, phone: data.phone,
+                        company: data.company, project_type: data.project_type, message: data.message,
+                        attachment: file ? 'Archivo privado disponible en el panel: ' + file.name : 'Sin adjuntos' },
+                    import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+                ),
+            });
+            setEmailWarning(result !== 'notified');
             setSent(true);
-            setTimeout(() => setSent(false), 5000);
-            setData({ name: "", email: "", phone: "", company: "", project_type: "", message: "" });
+            setData({ name: '', email: '', phone: '', company: '', project_type: '', message: '' });
             setFile(null);
-        } catch (err) {
-            console.error("Error:", err);
-            setError("Hubo un error al enviar el mensaje. Intenta de nuevo.");
-        } finally {
-            setLoading(false);
-        }
+        } catch {
+            setError('No pudimos confirmar el registro. Reintenta con los mismos datos; conservaremos el identificador para evitar duplicados.');
+        } finally { setLoading(false); sending.current = false; }
     };
 
     return (
@@ -151,7 +99,7 @@ const ContactForm = () => {
                     </div>
                 )}
 
-                {emailWarning && <p role="status" className="mb-4 text-amber-700">Tu mensaje quedó guardado, pero no pudimos enviar la notificación por correo. No necesitas enviarlo de nuevo.</p>}
+                {emailWarning && <p role="status" className="mb-4 text-amber-700">Tu mensaje está guardado. No confirmamos una nueva notificación por correo; no necesitas reenviarlo.</p>}
 
                 {error && (
                     <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
@@ -159,7 +107,7 @@ const ContactForm = () => {
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit}><fieldset disabled={loading}>
                     <div className="mb-4">
                         <label className="block text-gray-700 dark:text-gray-300 mb-2">Nombre *</label>
                         <input
@@ -288,7 +236,7 @@ const ContactForm = () => {
                     >
                         {loading ? "Enviando..." : "Enviar"}
                     </button>
-                </form>
+                </fieldset></form>
             </div>
         </section>
     );
