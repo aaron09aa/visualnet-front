@@ -1,0 +1,6 @@
+VISUAL NET — DOCUMENTO FICTICIO DE DEMOSTRACIÓN
+
+Ejemplo: visita técnica, diseño de red, instalación de puntos y certificación.
+Este documento no es una cotización comercial ni el archivo que selecciones en el formulario.
+El entorno de ejemplo no sube archivos, no envía correos ni modifica servicios reales.
+En producción los enlaces se firman en Supabase con vencimiento; esta vista previa es pública.

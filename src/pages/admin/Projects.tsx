@@ -66,7 +66,7 @@ const Projects = () => {
 
     return (
         <div>
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex flex-wrap gap-4 items-center justify-between mb-8">
                 <h2 className="text-3xl font-bold">Gestión de Proyectos</h2>
                 <Link
                     to="/admin/proyectos/nuevo"

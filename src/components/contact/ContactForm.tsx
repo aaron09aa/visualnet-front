@@ -2,7 +2,7 @@ import { submitContactOnce } from '../../lib/delivery';
 import { contactRequest, quoteExtension, uploadQuote } from '../../lib/quotes';
 import { useState, useRef } from "react";
 import { supabase } from "../../lib/supabase";
-import emailjs from '@emailjs/browser';
+import { sendEmail } from '../../lib/email';
 import { Upload, X, FileText } from 'lucide-react';
 
 const ContactForm = () => {
@@ -70,7 +70,7 @@ const ContactForm = () => {
                     }]);
                     return error;
                 },
-                notify: () => emailjs.send(
+                notify: () => sendEmail(
                     import.meta.env.VITE_EMAILJS_SERVICE_ID,
                     import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
                     { from_name: data.name, from_email: data.email, phone: data.phone,

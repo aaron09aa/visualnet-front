@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase.ts';
 import { MessageSquare, FolderOpen, TrendingUp } from 'lucide-react';
@@ -102,22 +103,22 @@ const Dashboard = () => {
 
                 {/* Accesos rápidos actualizado */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <a
-                        href="/admin/mensajes"
+                    <Link
+                        to="/admin/mensajes"
                         className="p-4 border-2 border-gray-200 rounded-lg hover:border-primary transition-colors"
                     >
                         <MessageSquare className="w-8 h-8 text-primary mb-2" />
                         <h4 className="font-semibold mb-1">Ver Mensajes</h4>
                         <p className="text-sm text-gray-600">Revisa los mensajes de contacto</p>
-                    </a>
-                    <a
-                        href="/admin/proyectos"
+                    </Link>
+                    <Link
+                        to="/admin/proyectos"
                         className="p-4 border-2 border-gray-200 rounded-lg hover:border-primary transition-colors"
                     >
                         <FolderOpen className="w-8 h-8 text-primary mb-2" />
                         <h4 className="font-semibold mb-1">Gestionar Proyectos</h4>
                         <p className="text-sm text-gray-600">Agregar o editar proyectos del portafolio</p>
-                    </a>
+                    </Link>
                 </div>
             </div>
         </div>

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import {Mail, Phone, MapPin, Linkedin, Facebook, Instagram} from 'lucide-react';
 
 const Footer = () => {
@@ -44,11 +45,11 @@ const Footer = () => {
                     <div>
                         <h3 className="text-xl font-bold mb-4">Enlaces Rápidos</h3>
                         <ul className="space-y-2">
-                            <li><a href="/servicios" className="hover:text-secondary transition-colors">Servicios</a>
+                            <li><Link to="/servicios" className="hover:text-secondary transition-colors">Servicios</Link>
                             </li>
-                            <li><a href="/portafolio" className="hover:text-secondary transition-colors">Portafolio</a>
+                            <li><Link to="/portafolio" className="hover:text-secondary transition-colors">Portafolio</Link>
                             </li>
-                            <li><a href="/contacto" className="hover:text-secondary transition-colors">Contacto</a></li>
+                            <li><Link to="/contacto" className="hover:text-secondary transition-colors">Contacto</Link></li>
                         </ul>
                     </div>
 

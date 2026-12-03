@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { X, Send, Upload, FileText } from 'lucide-react';
-import emailjs from '@emailjs/browser';
+import { sendEmail } from '../../lib/email';
 import { supabase } from '../../lib/supabase';
 import { deliverReply } from '../../lib/delivery';
 import { quoteExtension, uploadQuote, signedQuote, EMAIL_LINK_SECONDS } from '../../lib/quotes';
@@ -65,7 +65,7 @@ const ReplyModal = ({ message, onClose, onSuccess }: ReplyModalProps) => {
                     if (error) throw error;
                     return data === true;
                 },
-                send: () => emailjs.send(
+                send: () => sendEmail(
                     import.meta.env.VITE_EMAILJS_SERVICE_ID,
                     import.meta.env.VITE_EMAILJS_REPLY_TEMPLATE_ID,
                     { to_email: message.email, to_name: message.name,
@@ -91,11 +91,11 @@ const ReplyModal = ({ message, onClose, onSuccess }: ReplyModalProps) => {
     };
 
     return (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div role="dialog" aria-modal="true" aria-labelledby="reply-title" className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
                 <div className="p-6 border-b dark:border-gray-700 flex items-center justify-between">
-                    <h3 className="text-2xl font-bold dark:text-white">Responder a {message.name}</h3>
-                    <button disabled={loading}
+                    <h3 id="reply-title" className="text-2xl font-bold dark:text-white">Responder a {message.name}</h3>
+                    <button aria-label="Cerrar respuesta" disabled={loading}
                             onClick={onClose} className="text-gray-500 hover:text-gray-700 dark:text-gray-400">
                         <X className="w-6 h-6" />
                     </button>
@@ -116,10 +116,11 @@ const ReplyModal = ({ message, onClose, onSuccess }: ReplyModalProps) => {
                     </div>
 
                     <div className="mb-4">
-                        <label className="block text-gray-700 dark:text-gray-300 font-medium mb-2">
+                        <label htmlFor="reply-text" className="block text-gray-700 dark:text-gray-300 font-medium mb-2">
                             Tu respuesta:
                         </label>
                         <textarea
+                            id="reply-text"
                             maxLength={10000}
                             disabled={loading}
                             value={replyText}

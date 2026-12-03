@@ -34,3 +34,7 @@ Ante `sending` o `uncertain`, comprobar EmailJS y Enviados. Esperar al menos dos
 6. Cuando se solicite pausa, confirmar ambos proyectos con paused=true y Supabase INACTIVE.
 
 El rate limit del chatbot es por proceso. Configurar límites distribuidos y presupuesto para tráfico relevante. Las credenciales históricas y la protección de contraseñas de Supabase requieren revisión administrativa; la documentación no demuestra rotación de claves.
+
+## Recorrido completo sin servicios
+
+Abrir /explorar o /explorar/admin para usar la interfaz real con datos ficticios. Cada carga crea un adaptador local nuevo; navegar mediante enlaces internos conserva los cambios y recargar los borra. El ejemplo no requiere .env. No se suben archivos: las vistas previas apuntan a un documento ficticio público y no tienen las garantías del Storage real. La bandeja y proyectos reales siguen detrás de /admin y de las políticas del servidor. /demo se mantiene como laboratorio técnico secundario. El mapa externo no se carga en el ejemplo y el chat responde localmente.

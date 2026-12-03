@@ -27,6 +27,7 @@ const ContactMap = () => {
                     className="rounded-xl overflow-hidden shadow-lg"
                 >
                     <iframe
+                        title="Mapa de ubicación en Ciudad de Panamá"
                         src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126168.56347862248!2d-79.53580195!3d8.9936082!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8faca8f1dbe80363%3A0xaba25df1f042c10e!2zUGFuYW3DoSwgUGFuYW3DoQ!5e0!3m2!1ses!2spa!4v1699999999999!5m2!1ses!2spa"
                         width="100%"
                         height="450"
