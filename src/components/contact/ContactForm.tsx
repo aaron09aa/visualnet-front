@@ -109,9 +109,10 @@ const ContactForm = () => {
 
                 <form onSubmit={handleSubmit}><fieldset disabled={loading}>
                     <div className="mb-4">
-                        <label className="block text-gray-700 dark:text-gray-300 mb-2">Nombre *</label>
+                        <label className="block text-gray-700 dark:text-gray-300 mb-2" htmlFor="contact-name">Nombre *</label>
                         <input
                             type="text"
+                            id="contact-name"
                             name="name"
                             value={data.name}
                             onChange={handleChange}
@@ -121,9 +122,10 @@ const ContactForm = () => {
                     </div>
 
                     <div className="mb-4">
-                        <label className="block text-gray-700 dark:text-gray-300 mb-2">Email *</label>
+                        <label className="block text-gray-700 dark:text-gray-300 mb-2" htmlFor="contact-email">Email *</label>
                         <input
                             type="email"
+                            id="contact-email"
                             name="email"
                             value={data.email}
                             onChange={handleChange}
@@ -133,9 +135,10 @@ const ContactForm = () => {
                     </div>
 
                     <div className="mb-4">
-                        <label className="block text-gray-700 dark:text-gray-300 mb-2">Teléfono</label>
+                        <label className="block text-gray-700 dark:text-gray-300 mb-2" htmlFor="contact-phone">Teléfono</label>
                         <input
                             type="tel"
+                            id="contact-phone"
                             name="phone"
                             value={data.phone}
                             onChange={handleChange}
@@ -144,9 +147,10 @@ const ContactForm = () => {
                     </div>
 
                     <div className="mb-4">
-                        <label className="block text-gray-700 dark:text-gray-300 mb-2">Empresa</label>
+                        <label className="block text-gray-700 dark:text-gray-300 mb-2" htmlFor="contact-company">Empresa</label>
                         <input
                             type="text"
+                            id="contact-company"
                             name="company"
                             value={data.company}
                             onChange={handleChange}
@@ -155,8 +159,9 @@ const ContactForm = () => {
                     </div>
 
                     <div className="mb-4">
-                        <label className="block text-gray-700 dark:text-gray-300 mb-2">Tipo de Proyecto</label>
+                        <label className="block text-gray-700 dark:text-gray-300 mb-2" htmlFor="contact-project_type">Tipo de Proyecto</label>
                         <select
+                            id="contact-project_type"
                             name="project_type"
                             value={data.project_type}
                             onChange={handleChange}
@@ -172,8 +177,9 @@ const ContactForm = () => {
                     </div>
 
                     <div className="mb-6">
-                        <label className="block text-gray-700 dark:text-gray-300 mb-2">Mensaje *</label>
+                        <label className="block text-gray-700 dark:text-gray-300 mb-2" htmlFor="contact-message">Mensaje *</label>
                         <textarea
+                            id="contact-message"
                             name="message"
                             value={data.message}
                             onChange={handleChange}

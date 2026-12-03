@@ -90,6 +90,9 @@ const Header = () => {
 
                     {/* Botón menú móvil (animado) */}
                     <motion.button
+                        aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+                        aria-expanded={isMenuOpen}
+                        aria-controls="mobile-navigation"
                         className="md:hidden"
                         onClick={() => setIsMenuOpen(!isMenuOpen)}
                         whileTap={{ scale: 0.95 }}
@@ -109,6 +112,8 @@ const Header = () => {
 
                 {/* Navegación Móvil (animada) */}
                 <motion.div
+                    id="mobile-navigation"
+                    hidden={!isMenuOpen}
                     initial={{ opacity: 0, height: 0 }}
                     animate={{
                         opacity: isMenuOpen ? 1 : 0,
