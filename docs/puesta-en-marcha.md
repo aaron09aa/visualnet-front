@@ -1,39 +1,36 @@
-# Puesta en marcha y verificación
+# Configuración y operación
 
-## Antes de integrar el cambio de acceso
+## Demo
 
-El panel exige `user.app_metadata.role === 'admin'`. Esta comprobación es de interfaz y no reemplaza la seguridad de la base de datos. Las cuentas existentes sin ese atributo verán “Acceso restringido”.
+`npm ci`, `npm run dev`, abrir `/demo`. No requiere variables ni servicios. Sus cambios desaparecen al recargar. Usar información ficticia.
 
-Asignar el rol únicamente desde un entorno administrativo confiable de Supabase (Admin API con clave de servidor, o SQL Editor). No usar `user_metadata`: el usuario puede editarlo. Ejemplo para un UUID previamente comprobado, conservando los demás atributos:
+## Servicios reales
 
-```sql
-update auth.users
-set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
-where id = 'UUID_DEL_ADMIN_VERIFICADO'::uuid;
-```
+Copiar `.env.example` a `.env`. Configurar URL y clave pública de Supabase, URL de la API e identificadores públicos de EmailJS. OpenAI se configura solo en el backend. Reiniciar Vite al cambiar variables. No reutilizar credenciales históricas sin comprobar su vigencia.
 
-Cerrar sesión y volver a entrar para obtener un JWT actualizado. No incluir una clave `service_role` en el frontend.
+El panel exige `user.app_metadata.role === 'admin'`; asignarlo desde una sesión administrativa confiable, nunca desde user_metadata. Cerrar sesión y volver a entrar tras cambiar el rol. Revisar también RLS y privilegios con `supabase-audit.sql`.
 
-## Políticas y adjuntos pendientes de comprobar
+## Base y migraciones
 
-Ejecutar primero `supabase-audit.sql`, que es de solo lectura. No se ha accedido al Supabase real ni aplicado ninguna migración. Una vez conocido el esquema y las políticas actuales, preparar una migración que garantice:
+La base existente recibió el endurecimiento administrativo y `private_quotes_reliable_delivery`, cuyo SQL está en `supabase/migrations/20261130235608_private_quotes_reliable_delivery.sql`. Conserva mensajes y archivos, incorpora identificadores y auditoría, modifica políticas y privatiza el bucket.
 
-- `projects`: lectura pública; escritura solo para administradores.
-- `contact_messages`: inserción de formularios públicos con validación; lectura, actualización y eliminación solo para administradores. Impedir que la inserción pública falsifique `replied`, `replied_by` o campos administrativos.
-- Aplicar RLS y comprobar también privilegios de tabla. Las políticas permisivas se combinan con OR: añadir una política restrictiva en apariencia no neutraliza otra que permita todo.
-- Usar el rol de `auth.jwt() -> 'app_metadata' ->> 'role'` en las políticas correspondientes; probar con cuenta anónima, usuario ordinario y administrador.
-- Revisar `cotizaciones`: el flujo actual usa URLs públicas. Si los documentos son privados, migrar conjuntamente el bucket, la persistencia de rutas de objeto y los enlaces firmados para lectura y correo; no basta con cambiar el bucket a privado porque rompería los enlaces existentes.
-- Definir validación de archivos y límites en Storage; las restricciones del navegador no son controles de seguridad del servidor.
+Es incremental: depende de tablas, columnas y políticas existentes, incluida `contact_submit`. No ejecutarla de nuevo en la base migrada ni usarla como esquema inicial de un proyecto nuevo. La instalación desde cero todavía requiere documentar el esquema inicial.
 
-## Prueba funcional con servicios configurados
+Las pruebas SQL reales verificaron con rollback: lectura anónima denegada, usuario ordinario sin acceso a mensajes y archivos, administrador autorizado, duplicados rechazados, una sola reserva, incertidumbre persistente, reconciliación demorada y finalización idempotente. No se enviaron correos reales.
 
-1. Abrir inicio, servicios, portafolio y tour. Verificar imágenes remotas y los proyectos reales.
-2. Entrar a `/admin` sin sesión: debe llevar a `/login`. La ruta histórica de login sigue disponible.
-3. Entrar con usuario ordinario: debe mostrar acceso restringido. Entrar con administrador: debe mostrar el panel.
-4. Crear, editar y eliminar un proyecto de prueba; comprobar su publicación en el portafolio.
-5. Enviar un contacto de prueba y verificar exactamente una fila. Si falla EmailJS después de guardar, debe informar que quedó guardado y no pedir reenviarlo.
-6. Probar respuesta y adjuntos con archivos de prueba sin datos reales. Si falla el marcado como respondido después de enviar un correo, el flujo de respuesta aún requiere reconciliación manual; no reenviar sin comprobar el correo.
-7. Configurar `VITE_API_URL` y el `FRONTEND_URL` correspondiente en el backend. Probar `/api/health`, conversación y límite de solicitudes. Revisar límites distribuidos y presupuesto de OpenAI antes de producción.
-8. Probar recarga de rutas internas en Vercel, instalación de la PWA y actualización del service worker.
+## Respuestas y adjuntos
 
-Las pruebas automáticas no sustituyen estas comprobaciones con Supabase, EmailJS, Vercel y OpenAI. No se han enviado correos ni utilizado credenciales reales durante esta preparación.
+El panel prepara enlaces de 5 minutos y los de correo duran 7 días. Quien posee un enlace puede leerlo hasta su vencimiento. Para renovar, generar uno nuevo desde el panel; no deshacer una respuesta enviada solo para repetir el correo.
+
+Ante `sending` o `uncertain`, comprobar EmailJS y Enviados. Esperar al menos dos minutos desde el intento y confirmar el resultado real: registrar el envío sin repetirlo o permitir otro intento solo si se verificó el fallo. El plazo reduce carreras, no garantiza que el proveedor haya terminado. Una reconciliación incorrecta puede duplicar un correo.
+
+## Reactivación y pausa
+
+1. Restaurar Supabase y esperar ACTIVE_HEALTHY.
+2. Verificar configuración, rol y plantillas sin imprimir secretos.
+3. Reactivar frontend/backend Vercel y comprobar commit y READY.
+4. Probar rutas públicas, `/login`, panel y `/api/health`. Health no comprueba OpenAI.
+5. Solo probar entrega de correo a un destinatario propio autorizado con datos ficticios.
+6. Cuando se solicite pausa, confirmar ambos proyectos con paused=true y Supabase INACTIVE.
+
+El rate limit del chatbot es por proceso. Configurar límites distribuidos y presupuesto para tráfico relevante. Las credenciales históricas y la protección de contraseñas de Supabase requieren revisión administrativa; la documentación no demuestra rotación de claves.

@@ -1,17 +1,20 @@
-# VisualNet — sitio web y administración
+# Visual Net
 
-React 18, TypeScript, Vite, Tailwind, Supabase y EmailJS. Incluye sitio corporativo, portafolio, tour interactivo, formulario de contacto, administración y cliente del chatbot.
+Sitio corporativo y administración de servicios de redes. Proyecto personal de Aaron Alvarado, con React, TypeScript, Tailwind y Supabase; API Express independiente para el chatbot.
 
-## Arranque local
+## Explorar sin credenciales
 
-Usar Node.js 24 LTS. Copiar `.env.example` a `.env` y completar los valores del proyecto. Las variables `VITE_*` son públicas: nunca poner claves de OpenAI ni `service_role` en ellas.
+Usar Node.js 24 LTS. Ejecutar `npm ci`, `npm run dev` y abrir **http://localhost:5173/demo**. No requiere `.env`. La demo carga separada de los clientes reales; usa datos ficticios en memoria y no envía correos ni consulta servicios externos. Recargar restablece los datos. Reutiliza los coordinadores de entrega con adaptadores simulados; no sustituye las pruebas de RLS o del proveedor.
 
-```sh
-npm ci
-npm run dev
-```
+- [Caso de estudio](docs/caso-de-estudio.md)
+- [Configuración y operación](docs/puesta-en-marcha.md)
+- [Backend del chatbot](https://github.com/aaron09aa/backend-visualNet)
 
-Supabase requiere `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. El chatbot usa `VITE_API_URL` (local: `http://localhost:3001`); levantar también `aaron09aa/backend-visualNet`. EmailJS requiere servicio, plantilla de contacto, plantilla de respuesta y clave pública. Reiniciar Vite después de modificar `.env`.
+## Sitio real
+
+Copiar `.env.example` a `.env` y completar los valores. `VITE_*` es público: nunca incluir claves OpenAI, service_role ni secretos de servidor. Supabase gestiona Auth, proyectos, contactos y adjuntos; EmailJS gestiona notificaciones y respuestas. Login: `/login`.
+
+Las migraciones son incrementales sobre la base existente y **no inicializan una base vacía**. Revisar las instrucciones antes de ejecutarlas.
 
 ## Comprobaciones
 
@@ -19,15 +22,22 @@ Supabase requiere `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. El chatbot usa
 npm run lint
 npm test
 npm run build
+npm run test:browser
 npm audit --omit=dev
 ```
 
-`build` comprueba TypeScript antes de compilar y generar la PWA. Las pruebas verifican autorización por metadatos confiables y el comportamiento del formulario cuando falla el correo después de guardar.
+Playwright usa Edge en Windows local. En CI usa Chromium: instalar con `npx playwright install --with-deps chromium`. En otro sistema definir `CI=1` para usar Chromium. Las pruebas de navegador interceptan servicios externos; no contactan clientes. El script SQL de regresión usa fixtures con rollback en una base compatible y requiere una sesión administrativa.
 
-## Publicación
+## Privacidad y confiabilidad
 
-Vercel: instalar con `npm ci`, compilar con `npm run build` y publicar `dist`. Configurar las variables para cada entorno antes de compilar; Vite las incorpora en el bundle. Las reescrituras permiten recargar rutas internas.
+- Cotizaciones privadas; enlaces de 5 minutos en el panel y 7 días por correo.
+- UUID estable en reintentos del mismo contenido en la misma pestaña y restricción única en Postgres.
+- Reserva atómica antes del envío de respuestas y auditoría persistente.
+- Resultados inciertos bloquean el reenvío hasta revisión y reconciliación explícita.
+- Rol confiable en app_metadata, RLS y privilegios de base de datos.
 
-**Antes de integrar este cambio, asignar el rol administrativo y revisar las políticas de Supabase.** Seguir [puesta en marcha](docs/puesta-en-marcha.md) y [auditoría SQL de solo lectura](docs/supabase-audit.sql). El rol de interfaz no protege por sí solo los datos.
+Las mejoras de endurecimiento, pruebas y demo se realizaron con asistencia de Codex. No se afirma entrega de correos a buzones reales; ver límites en el caso de estudio.
 
-El formulario guarda en `contact_messages`; el portafolio usa `projects`; los adjuntos usan `cotizaciones`. El tour contiene datos locales e imágenes remotas. El esquema, los permisos y las plantillas externas aún deben verificarse en sus respectivos servicios.
+## Vercel
+
+Instalar con `npm ci`, construir con `npm run build`, salida `dist`. Configurar variables antes del build. Las reescrituras permiten recargar rutas, incluida `/demo`. Un proyecto Vercel pausado no sirve ninguna ruta: la demo se puede explorar localmente mientras los servicios reales permanecen pausados.
