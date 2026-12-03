@@ -24,3 +24,15 @@ test('brand assets are available locally without Supabase', async ({ page, reque
   });
   await expect.poll(() => page.locator('#brand-probe').evaluate(e => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 });
+
+test('complete product showcase runs without production configuration', async ({ page }) => {
+  const services: string[] = [];
+  page.on('request', request => { if (new URL(request.url()).hostname !== '127.0.0.1') services.push(request.url()); });
+  await page.goto('/explorar/admin');
+  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Entorno de ejemplo' })).toHaveCSS('position', 'fixed');
+  await page.getByRole('link', { name: 'Proyectos', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Red de oficina Horizonte' })).toBeVisible();
+  await expect.poll(() => page.locator('main img').evaluateAll(images => images.every(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  expect(services).toEqual([]);
+});

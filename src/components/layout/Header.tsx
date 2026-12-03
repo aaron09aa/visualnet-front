@@ -16,6 +16,7 @@ const Header = () => {
         { to: '/portafolio', label: 'Portafolio' },
         { to: '/tour-virtual', label: 'Tour Virtual' },
         { to: '/contacto', label: 'Contacto' },
+        { to: '/sobre-el-proyecto', label: 'El proyecto' },
     ];
 
     // --- Detectar long press en logo ---
@@ -63,7 +64,7 @@ const Header = () => {
                     </Link>
 
                     {/* Navegación Desktop */}
-                    <div className="hidden md:flex items-center space-x-8">
+                    <div className="hidden xl:flex items-center space-x-6">
                         {navLinks.map((link) => (
                             <Link
                                 key={link.to}
@@ -93,7 +94,7 @@ const Header = () => {
                         aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
                         aria-expanded={isMenuOpen}
                         aria-controls="mobile-navigation"
-                        className="md:hidden"
+                        className="xl:hidden"
                         onClick={() => setIsMenuOpen(!isMenuOpen)}
                         whileTap={{ scale: 0.95 }}
                     >
@@ -120,7 +121,7 @@ const Header = () => {
                         height: isMenuOpen ? 'auto' : 0,
                     }}
                     transition={{ duration: 0.3 }}
-                    className="md:hidden overflow-hidden"
+                    className="xl:hidden overflow-hidden"
                 >
                     <div className="mt-4 pb-4 dark:border-t dark:border-gray-800">
                         {navLinks.map((link) => (

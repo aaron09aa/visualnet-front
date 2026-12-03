@@ -27,7 +27,7 @@ export const areas: ProjectArea[] = [
     {
         id: 'fachada',
         nombre: 'Vista Frontal del Edificio',
-        imagen: 'https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/1.png',
+        imagen: '/tour/1.webp',
         descripcion: 'Edificio corporativo de 4 pisos con infraestructura de red completa',
         puntos: [
             { id: 'pb-izq', x: 25, y: 60, label: 'Planta Baja - Ala Izquierda', category: 'area' },
@@ -38,7 +38,7 @@ export const areas: ProjectArea[] = [
     {
         id: 'pb-izq',
         nombre: 'Planta Baja - Ala Izquierda',
-        imagen: 'https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/6.png',
+        imagen: '/tour/6.webp',
         descripcion: 'Oficinas administrativas con cableado estructurado Cat6A',
         puntos: [
             { id: 'oficina-101', x: 32, y: 60, label: 'Oficina 101', category: 'oficina' },
@@ -52,7 +52,7 @@ export const areas: ProjectArea[] = [
     {
         id: 'pb-principal',
         nombre: 'Entrada principal',
-        imagen: 'https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/5.png',
+        imagen: '/tour/5.webp',
         descripcion: 'Cuarto de telecomunicaciones principal',
         puntos: [
             { id: 'idf-p3', x: 50, y: 10, label: 'IDF Piso 3', category: 'cuarto' },
@@ -68,7 +68,7 @@ export const areas: ProjectArea[] = [
     {
         id: 'unidad-movil',
         nombre: 'Unidad Móvil de Servicio Técnico',
-        imagen: 'https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/2.png',
+        imagen: '/tour/2.webp',
         descripcion: 'Vehículo especialmente equipado para operaciones de instalación, mantenimiento y certificación de cableado estructurado en campo.',
         puntos: [
             { id: 'pb-principal', x: 20, y: 40, label: 'Entrada principal', category: 'area' },
@@ -79,7 +79,7 @@ export const areas: ProjectArea[] = [
     {
         id: 'frontal-der',
         nombre: 'Planta baja a la derecha',
-        imagen: 'https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/4.png',
+        imagen: '/tour/4.webp',
         descripcion: 'Vista frontal derecha de la entrada principal',
         puntos: [
             { id: 'pb-principal', x: 65, y: 40, label: 'Entrada principal', category: 'area' },
@@ -94,7 +94,7 @@ export const detalles: Record<string, DetailedInfo> = {
     'oficina-101': {
         nombre: 'Oficina 101 - Administración',
         tipo: 'Espacio de Trabajo',
-        imagen: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=600',
+        imagen: '/tour/area-5.webp',
         especificaciones: {
             'Área': '25 m²',
             'Capacidad': '4 estaciones de trabajo',
@@ -112,7 +112,7 @@ export const detalles: Record<string, DetailedInfo> = {
     'oficina-102': {
         nombre: 'Oficina 102 - Contabilidad',
         tipo: 'Espacio de Trabajo',
-        imagen: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=600',
+        imagen: '/tour/area-6.webp',
         especificaciones: {
             'Área': '20 m²',
             'Capacidad': '3 estaciones de trabajo',
@@ -129,7 +129,7 @@ export const detalles: Record<string, DetailedInfo> = {
     'mdf': {
         nombre: 'Cuarto de Telecomunicaciones Principal (MDF)',
         tipo: 'Main Distribution Frame',
-        imagen: 'https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/2a.png',
+        imagen: '/tour/2a.webp',
         especificaciones: {
             'Ubicación': 'Planta Baja - Centro',
             'Área': '15 m²',
@@ -153,7 +153,7 @@ export const detalles: Record<string, DetailedInfo> = {
     'idf-p3': {
         nombre: 'Cuarto de Telecomunicaciones Intermedio (IDF) - Piso 3',
         tipo: 'Intermediate Distribution Frame',
-        imagen: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=600',
+        imagen: '/tour/area-8.webp',
         especificaciones: {
             'Ubicación': 'Piso 3 - Centro',
             'Área': '8 m²',
@@ -173,7 +173,7 @@ export const detalles: Record<string, DetailedInfo> = {
     'cable-horiz-pb': {
         nombre: 'Cableado Horizontal Planta Baja',
         tipo: 'Cable UTP Cat6A',
-        imagen: 'https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/1a.png',
+        imagen: '/tour/1a.webp',
         especificaciones: {
             'Categoría': 'Cat6A UTP',
             'Especificaciones': '23 AWG, 550 MHz',
@@ -194,7 +194,7 @@ export const detalles: Record<string, DetailedInfo> = {
     'cable-backbone': {
         nombre: 'Backbone Principal - Fibra Óptica',
         tipo: 'Fibra Óptica Multimodo OM4',
-        imagen: 'https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/backbone.png',
+        imagen: '/tour/backbone.webp',
         especificaciones: {
             'Tipo': 'Fibra Multimodo OM4',
             'Configuración': '24 hilos, conectores LC',
@@ -215,7 +215,7 @@ export const detalles: Record<string, DetailedInfo> = {
     'sala-reunion': {
         nombre: 'Sala de Reuniones Ejecutiva',
         tipo: 'Espacio Colaborativo',
-        imagen: 'https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/4a.png',
+        imagen: '/tour/4a.webp',
         especificaciones: {
             'Área': '30 m²',
             'Capacidad': '12 personas',
@@ -234,7 +234,7 @@ export const detalles: Record<string, DetailedInfo> = {
     'vehiculo': {
         nombre: 'Unidad Móvil de Servicio Técnico',
         tipo: 'Vehículo Equipado',
-        imagen: 'https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/3.png',
+        imagen: '/tour/3.webp',
         especificaciones: {
             'Personal': 'Técnicos certificados TIA/EIA',
             'Equipamiento': [

@@ -1,3 +1,4 @@
+import { isShowcase } from '../lib/showcase';
 import { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, User, Bot, Loader } from 'lucide-react';
 
@@ -33,6 +34,7 @@ const Chatbot = () => {
     }, [messages]);
 
     const getAIResponse = async (userMessage: string) => {
+        if (isShowcase) return 'Respuesta de ejemplo: podemos diseñar una red, organizar el rack y certificar los puntos de conexión. En el sitio real este asistente utiliza la API del servidor. No se contactó a OpenAI.';
         try {
             //const response = await fetch(`${API_URL}/api/chat`, { //**local** lo unico que cambia por ahora con respecto al repo son las 2 // del inicio y este texto solo tiene va **local**
             const response = await fetch(`${API_URL}/api/chat`, {
@@ -132,7 +134,7 @@ const Chatbot = () => {
                                 <h3 className="font-bold">Asistente IA</h3>
                                 <p className="text-xs text-white/80 flex items-center gap-1">
                                     <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-                                    Powered by OpenAI
+                                    {isShowcase ? 'Respuesta local de ejemplo' : 'Powered by OpenAI'}
                                 </p>
                             </div>
                         </div>

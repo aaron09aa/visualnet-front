@@ -108,7 +108,7 @@ const ProjectForm = () => {
         <div>
             <div className="flex items-center gap-4 mb-8">
                 <button
-                    onClick={() => navigate('/admin/proyectos')}
+                    aria-label="Volver a proyectos" onClick={() => navigate('/admin/proyectos')}
                     className="text-gray-600 hover:text-gray-800"
                 >
                     <ArrowLeft className="w-6 h-6" />
@@ -121,12 +121,12 @@ const ProjectForm = () => {
             <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-md p-8">
                 <div className="grid md:grid-cols-2 gap-6 mb-6">
                     <div>
-                        <label className="block text-gray-700 font-medium mb-2">
+                        <label className="block text-gray-700 font-medium mb-2" htmlFor="project-title">
                             Título del Proyecto *
                         </label>
                         <input
                             type="text"
-                            name="title"
+                            id="project-title" name="title"
                             value={formData.title}
                             onChange={handleChange}
                             required
@@ -135,10 +135,10 @@ const ProjectForm = () => {
                     </div>
 
                     <div>
-                        <label className="block text-gray-700 font-medium mb-2">Cliente *</label>
+                        <label className="block text-gray-700 font-medium mb-2" htmlFor="project-client">Cliente *</label>
                         <input
                             type="text"
-                            name="client"
+                            id="project-client" name="client"
                             value={formData.client}
                             onChange={handleChange}
                             required
@@ -147,9 +147,9 @@ const ProjectForm = () => {
                     </div>
 
                     <div>
-                        <label className="block text-gray-700 font-medium mb-2">Categoría *</label>
+                        <label className="block text-gray-700 font-medium mb-2" htmlFor="project-category">Categoría *</label>
                         <select
-                            name="category"
+                            id="project-category" name="category"
                             value={formData.category}
                             onChange={handleChange}
                             required
@@ -163,10 +163,10 @@ const ProjectForm = () => {
                     </div>
 
                     <div>
-                        <label className="block text-gray-700 font-medium mb-2">Año *</label>
+                        <label className="block text-gray-700 font-medium mb-2" htmlFor="project-year">Año *</label>
                         <input
                             type="text"
-                            name="year"
+                            id="project-year" name="year"
                             value={formData.year}
                             onChange={handleChange}
                             required
@@ -175,12 +175,12 @@ const ProjectForm = () => {
                     </div>
 
                     <div>
-                        <label className="block text-gray-700 font-medium mb-2">
+                        <label className="block text-gray-700 font-medium mb-2" htmlFor="project-image_url">
                             URL de Imagen *
                         </label>
                         <input
                             type="url"
-                            name="image_url"
+                            id="project-image_url" name="image_url"
                             value={formData.image_url}
                             onChange={handleChange}
                             required
@@ -190,12 +190,12 @@ const ProjectForm = () => {
                     </div>
 
                     <div>
-                        <label className="block text-gray-700 font-medium mb-2">
+                        <label className="block text-gray-700 font-medium mb-2" htmlFor="project-cable_type">
                             Tipo de Cable *
                         </label>
                         <input
                             type="text"
-                            name="cable_type"
+                            id="project-cable_type" name="cable_type"
                             value={formData.cable_type}
                             onChange={handleChange}
                             required
@@ -205,12 +205,12 @@ const ProjectForm = () => {
                     </div>
 
                     <div>
-                        <label className="block text-gray-700 font-medium mb-2">
+                        <label className="block text-gray-700 font-medium mb-2" htmlFor="project-points">
                             Puntos de Red *
                         </label>
                         <input
-                            type="number"
-                            name="points"
+                            type="number" min="0" max="100000"
+                            id="project-points" name="points"
                             value={formData.points}
                             onChange={handleChange}
                             required
@@ -219,10 +219,10 @@ const ProjectForm = () => {
                     </div>
 
                     <div>
-                        <label className="block text-gray-700 font-medium mb-2">Pisos *</label>
+                        <label className="block text-gray-700 font-medium mb-2" htmlFor="project-floors">Pisos *</label>
                         <input
-                            type="number"
-                            name="floors"
+                            type="number" min="0" max="100000"
+                            id="project-floors" name="floors"
                             value={formData.floors}
                             onChange={handleChange}
                             required
@@ -231,10 +231,10 @@ const ProjectForm = () => {
                     </div>
 
                     <div>
-                        <label className="block text-gray-700 font-medium mb-2">Racks *</label>
+                        <label className="block text-gray-700 font-medium mb-2" htmlFor="project-racks">Racks *</label>
                         <input
-                            type="number"
-                            name="racks"
+                            type="number" min="0" max="100000"
+                            id="project-racks" name="racks"
                             value={formData.racks}
                             onChange={handleChange}
                             required
@@ -244,11 +244,11 @@ const ProjectForm = () => {
                 </div>
 
                 <div className="mb-6">
-                    <label className="block text-gray-700 font-medium mb-2">
+                    <label className="block text-gray-700 font-medium mb-2" htmlFor="project-description">
                         Descripción *
                     </label>
                     <textarea
-                        name="description"
+                        id="project-description" name="description"
                         value={formData.description}
                         onChange={handleChange}
                         required
@@ -267,7 +267,7 @@ const ProjectForm = () => {
                                 type="text"
                                 value={feature}
                                 onChange={(e) => handleFeatureChange(index, e.target.value)}
-                                placeholder={`Característica ${index + 1}`}
+                                aria-label={`Característica ${index + 1}`} placeholder={`Característica ${index + 1}`}
                                 className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
                             />
                             {formData.features.length > 1 && (

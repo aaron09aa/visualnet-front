@@ -21,7 +21,7 @@ const Hero = () => {
                             Diseño, instalación y certificación de cableado estructurado bajo
                             estándares internacionales TIA/EIA-568 e ISO/IEC 11801.
                         </p>
-                        <div className="flex flex-col sm:flex-row gap-4">
+                        <div className="flex flex-col sm:flex-row flex-wrap gap-4">
                             <Link
                                 to="/contacto"
                                 className="bg-white text-primary px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors inline-flex items-center justify-center gap-2"
@@ -35,6 +35,7 @@ const Hero = () => {
                             >
                                 Ver Proyectos
                             </Link>
+                            <a href="/explorar/admin" className="border-2 border-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-primary transition-colors inline-flex items-center justify-center">Explorar el panel de ejemplo</a>
                         </div>
                     </motion.div>
 

@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { attachmentPath } from './attachmentPath';
+import { isShowcase } from './showcase';
 
 export const ADMIN_LINK_SECONDS = 300;
 export const EMAIL_LINK_SECONDS = 7 * 24 * 60 * 60;
@@ -22,7 +23,7 @@ export async function uploadQuote(path: string, file: File) {
 }
 
 export async function signedQuote(value: string, seconds = ADMIN_LINK_SECONDS): Promise<string> {
-  const path = attachmentPath(value, import.meta.env.VITE_SUPABASE_URL);
+  const path = isShowcase ? value : attachmentPath(value, import.meta.env.VITE_SUPABASE_URL);
   const { data, error } = await supabase.storage.from('cotizaciones').createSignedUrl(path, seconds);
   if (error) throw error;
   return data.signedUrl;

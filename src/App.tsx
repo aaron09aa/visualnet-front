@@ -15,13 +15,18 @@ import ProjectForm from './pages/admin/ProjectForm';
 import InteractiveTour from './pages/InteractiveTour';
 import LoadingScreen from './components/LoadingScreen';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { isShowcase, SHOWCASE_BASE } from './lib/showcase';
+import ShowcaseNotice from './components/ShowcaseNotice';
+import CaseStudy from './pages/CaseStudy';
 
 function App() {
     return (
         <ThemeProvider>
         <AuthProvider>
-            <LoadingScreen />
-            <BrowserRouter>
+            {!isShowcase && <LoadingScreen />}
+            <BrowserRouter basename={isShowcase ? SHOWCASE_BASE : undefined}>
+              <div className={isShowcase ? 'showcase-shell' : undefined}>
+                {isShowcase && <ShowcaseNotice />}
                 <Routes>
                     {/* Rutas públicas */}
                     <Route path="/" element={<Layout />}>
@@ -30,6 +35,7 @@ function App() {
                         <Route path="portafolio" element={<Portfolio />} />
                         <Route path="contacto" element={<Contact />} />
                         <Route path="tour-virtual" element={<InteractiveTour />} />
+                        <Route path="sobre-el-proyecto" element={<CaseStudy />} />
                     </Route>
 
                     {/* Login */}
@@ -53,6 +59,7 @@ function App() {
                         <Route path="proyectos/editar/:id" element={<ProjectForm />} />
                     </Route>
                 </Routes>
+              </div>
             </BrowserRouter>
         </AuthProvider>
         </ThemeProvider>

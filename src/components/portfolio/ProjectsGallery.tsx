@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import ProjectFilters from './ProjectFilters';
 import ProjectCard from './ProjectCard';
+import { publishedProjects } from '../../data/publishedProjects';
 
 interface Project {
     id: string;
@@ -22,22 +23,28 @@ const ProjectsGallery = () => {
     const [projects, setProjects] = useState<Project[]>([]);
     const [activeCategory, setActiveCategory] = useState('Todos');
     const [loading, setLoading] = useState(true);
+    const [offline, setOffline] = useState(false);
 
     useEffect(() => {
         fetchProjects();
     }, []);
 
     const fetchProjects = async () => {
+        setLoading(true);
+        setOffline(false);
         try {
             const { data, error } = await supabase
                 .from('projects')
                 .select('*')
-                .order('created_at', { ascending: false });
+                .order('created_at', { ascending: false })
+                .abortSignal(AbortSignal.timeout(7000));
 
             if (error) throw error;
             setProjects(data || []);
         } catch (error) {
             console.error('Error al cargar proyectos:', error);
+            setProjects(publishedProjects);
+            setOffline(true);
         } finally {
             setLoading(false);
         }
@@ -65,6 +72,7 @@ const ProjectsGallery = () => {
     return (
         <section className="py-16 bg-gray-50">
             <div className="container mx-auto px-4">
+                {offline && <p role="status" className="mb-6 rounded-lg bg-blue-50 p-4 text-blue-900">No pudimos actualizar el catálogo. Mostramos la última versión pública guardada. <button onClick={() => void fetchProjects()} className="underline font-semibold">Intentar actualizar</button></p>}
                 <ProjectFilters
                     categories={categories}
                     activeCategory={activeCategory}

@@ -42,3 +42,13 @@ Datos ficticios, vistas verificadas en navegador.
 ![Demo en escritorio](images/demo-desktop.png)
 
 [Vista móvil](images/demo-mobile.png)
+
+## Presentación del producto completo
+
+La pieza principal es el sitio público y /sobre-el-proyecto. El recorrido /explorar usa la misma aplicación React con basename independiente. /explorar/admin muestra las pantallas reales de administración con un adaptador sin transporte de red y datos ficticios. El envío de correo se sustituye antes de llamar a EmailJS, y el chat devuelve una respuesta local explícita. Ningún dato ficticio se guarda en Auth o en servicios externos. Al salir del ejemplo, /admin requiere la sesión real y el rol administrativo.
+
+Se verifican creación y edición de proyectos, reflejo en la galería, consulta desde formulario a bandeja, respuesta única, panel móvil y ausencia de solicitudes externas. El tour conserva recursos locales optimizados (13 imágenes: 49.690.261 bytes originales frente a 1.201.018 bytes WebP). Los originales se conservaron fuera del repositorio. El catálogo público usa una copia de sus campos ya publicados cuando no puede actualizarse; la interfaz avisa que es una versión guardada y ofrece reintentar. No se copian mensajes, auditorías ni rutas privadas a esa copia. Las fichas de infraestructura del sitio no acreditan trabajos comerciales realizados por el desarrollador.
+
+![Bandeja del panel de ejemplo](images/product-messages.png)
+
+[Panel móvil](images/product-mobile.png)

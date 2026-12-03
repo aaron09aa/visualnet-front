@@ -21,7 +21,7 @@ const InteractivePoint = ({ x, y, label, category, onClick }: InteractivePointPr
     const colorClass = categoryColors[category as keyof typeof categoryColors] || 'bg-primary';
 
     return (
-        <motion.div
+        <motion.button type="button" aria-label={label}
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             whileHover={{ scale: 1.2 }}
@@ -35,7 +35,7 @@ const InteractivePoint = ({ x, y, label, category, onClick }: InteractivePointPr
             <div className="absolute top-10 left-1/2 transform -translate-x-1/2 bg-black/80 text-white px-3 py-1 rounded text-xs whitespace-nowrap opacity-0 hover:opacity-100 transition-opacity">
                 {label}
             </div>
-        </motion.div>
+        </motion.button>
     );
 };
 

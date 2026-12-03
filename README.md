@@ -2,12 +2,20 @@
 
 Sitio corporativo y administración de servicios de redes. Proyecto personal de Aaron Alvarado, con React, TypeScript, Tailwind y Supabase; API Express independiente para el chatbot.
 
-## Explorar sin credenciales
+## Recorrido para el portafolio
 
-Usar Node.js 24 LTS. Ejecutar `npm ci`, `npm run dev` y abrir **http://localhost:5173/demo**. No requiere `.env`. La demo carga separada de los clientes reales; usa datos ficticios en memoria y no envía correos ni consulta servicios externos. Recargar restablece los datos. Reutiliza los coordinadores de entrega con adaptadores simulados; no sustituye las pruebas de RLS o del proveedor.
+- Sitio público: [visualnet-front.vercel.app](https://visualnet-front.vercel.app/)
+- Caso de estudio: [/sobre-el-proyecto](https://visualnet-front.vercel.app/sobre-el-proyecto)
+- Producto completo con datos ficticios: [/explorar](https://visualnet-front.vercel.app/explorar)
+- Panel real con servicios simulados: [/explorar/admin](https://visualnet-front.vercel.app/explorar/admin)
 
-- [Caso de estudio](docs/caso-de-estudio.md)
+Usar Node.js 24 LTS, ejecutar `npm ci` y `npm run dev`. Abrir **http://localhost:5173/explorar/admin**. No requiere .env, contraseña ni servicios. Reutiliza las mismas pantallas del sitio, dashboard, proyectos, formulario, bandeja y respuestas. Un adaptador local conserva cambios solo en memoria; recargar los restablece. Las subidas, enlaces, chat y correos son simulados. No se envían archivos o mensajes a servicios reales ni se reutiliza una sesión administrativa real. Salir del ejemplo devuelve al sitio normal; /admin conserva su protección.
+
+`/demo` permanece como laboratorio técnico complementario de fallos y reintentos; no es la presentación principal.
+
+- [Caso de estudio y decisiones](docs/caso-de-estudio.md)
 - [Configuración y operación](docs/puesta-en-marcha.md)
+- [Fuentes de los recursos gráficos](docs/recursos-del-tour.md)
 - [Backend del chatbot](https://github.com/aaron09aa/backend-visualNet)
 
 ## Sitio real
@@ -40,6 +48,6 @@ Las mejoras de endurecimiento, pruebas y demo se realizaron con asistencia de Co
 
 ## Vercel
 
-Instalar con `npm ci`, construir con `npm run build`, salida `dist`. Configurar variables antes del build. Las reescrituras permiten recargar rutas, incluida `/demo`. Un proyecto Vercel pausado no sirve ninguna ruta: la demo se puede explorar localmente mientras los servicios reales permanecen pausados.
+Instalar con `npm ci`, construir con `npm run build`, salida `dist`. Configurar variables antes del build. Las reescrituras permiten recargar rutas, incluida `/demo`. Un proyecto Vercel pausado no sirve ninguna ruta. El recorrido completo se puede explorar localmente mientras los servicios reales permanecen pausados.
 
 Para comprobar los recursos del build final: ejecutar primero npm run build y luego npx playwright test --config playwright.production.config.ts. Estas pruebas verifican estilos calculados en escritorio/móvil y el logo local sin Supabase.
