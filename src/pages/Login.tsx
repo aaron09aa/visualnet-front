@@ -19,9 +19,9 @@ const Login = () => {
         try {
             await signIn(email, password);
             navigate('/admin');
-        } catch (err) {
+        } catch {
             setError('Email o contraseña incorrectos');
-            console.error(err);
+            console.error('Inicio de sesión no completado');
         } finally {
             setLoading(false);
         }

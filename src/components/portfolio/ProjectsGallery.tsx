@@ -41,8 +41,8 @@ const ProjectsGallery = () => {
 
             if (error) throw error;
             setProjects(data || []);
-        } catch (error) {
-            console.error('Error al cargar proyectos:', error);
+        } catch {
+            console.error('Error al cargar proyectos:');
             setProjects(publishedProjects);
             setOffline(true);
         } finally {

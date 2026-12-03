@@ -51,3 +51,7 @@ Las mejoras de endurecimiento, pruebas y demo se realizaron con asistencia de Co
 Instalar con `npm ci`, construir con `npm run build`, salida `dist`. Configurar variables antes del build. Las reescrituras permiten recargar rutas, incluida `/demo`. Un proyecto Vercel pausado no sirve ninguna ruta. El recorrido completo se puede explorar localmente mientras los servicios reales permanecen pausados.
 
 Para comprobar los recursos del build final: ejecutar primero npm run build y luego npx playwright test --config playwright.production.config.ts. Estas pruebas verifican estilos calculados en escritorio/móvil y el logo local sin Supabase.
+
+## Seguridad
+
+Ver [revisión del 3 de diciembre de 2026](docs/revision-seguridad-2026-12-03.md): controles probados, correcciones y pendientes de correo, MFA, antispam y límites. El ejemplo de portafolio está aislado de servicios reales; no implica que todos los controles de operación comercial estén completados.

@@ -61,7 +61,7 @@ const Chatbot = () => {
                 throw new Error(data.error || 'Error desconocido');
             }
         } catch (error) {
-            console.error('Error al obtener respuesta:', error);
+            console.error('Error al obtener respuesta');
 
             if (error instanceof TypeError && error.message === 'Failed to fetch') {
                 return 'No puedo conectarme al servidor. Por favor, verifica que el backend esté funcionando o contáctanos directamente.';
@@ -100,9 +100,9 @@ const Chatbot = () => {
                 sender: 'bot',
             };
             setMessages((prev) => [...prev, botMsg]);
-        } catch (err) {
+        } catch {
             setError('Error al enviar el mensaje');
-            console.error(err);
+            console.error('Envío de chat no completado');
         } finally {
             setIsLoading(false);
         }

@@ -36,8 +36,8 @@ const ProjectForm = () => {
                     features: data.features || ['', '', ''],
                 });
             }
-        } catch (error) {
-            console.error('Error al cargar proyecto:', error);
+        } catch {
+            console.error('Error al cargar proyecto:');
         }
     }, [id]);
 
@@ -96,8 +96,8 @@ const ProjectForm = () => {
             }
 
             navigate('/admin/proyectos');
-        } catch (error) {
-            console.error('Error al guardar proyecto:', error);
+        } catch {
+            console.error('Error al guardar proyecto:');
             alert('Error al guardar el proyecto');
         } finally {
             setLoading(false);

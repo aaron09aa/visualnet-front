@@ -104,3 +104,14 @@ test('anonymous visitors cannot open messages', async ({ page }) => {
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByText('Regression fixture')).toHaveCount(0);
 });
+
+test('message markup is rendered as text and cannot execute scripts', async ({ page }) => {
+  const state = await setup(page, { authenticated: true });
+  state.message.name = '<img src=x onerror="window.__securityProbe=1">';
+  state.message.message = '<svg onload="window.__securityProbe=1"></svg>';
+  await page.goto('/admin/mensajes');
+  await expect(page.getByText(state.message.name, { exact: true })).toBeVisible();
+  await expect(page.getByText(state.message.message, { exact: true })).toBeVisible();
+  await expect(page.locator('img[src="x"], svg[onload]')).toHaveCount(0);
+  expect(await page.evaluate(() => Object.prototype.hasOwnProperty.call(window, '__securityProbe'))).toBe(false);
+});

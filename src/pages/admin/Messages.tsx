@@ -43,8 +43,8 @@ const Messages = () => {
 
             if (error) throw error;
             setMessages(data || []);
-        } catch (error) {
-            console.error('Error al cargar mensajes:', error);
+        } catch {
+            console.error('Error al cargar mensajes:');
         } finally {
             setLoading(false);
         }
@@ -58,8 +58,8 @@ const Messages = () => {
 
             if (error) throw error;
             setMessages(messages.filter((m) => m.id !== id));
-        } catch (error) {
-            console.error('Error al eliminar mensaje:', error);
+        } catch {
+            console.error('Error al eliminar mensaje:');
             alert('Error al eliminar el mensaje');
         }
     };

@@ -35,8 +35,8 @@ const Projects = () => {
 
             if (error) throw error;
             setProjects(data || []);
-        } catch (error) {
-            console.error('Error al cargar proyectos:', error);
+        } catch {
+            console.error('Error al cargar proyectos:');
         } finally {
             setLoading(false);
         }
@@ -50,8 +50,8 @@ const Projects = () => {
 
             if (error) throw error;
             setProjects(projects.filter((p) => p.id !== id));
-        } catch (error) {
-            console.error('Error al eliminar proyecto:', error);
+        } catch {
+            console.error('Error al eliminar proyecto:');
             alert('Error al eliminar el proyecto');
         }
     };
