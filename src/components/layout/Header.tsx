@@ -48,7 +48,7 @@ const Header = () => {
                         onMouseLeave={handleLogoTouchEnd}
                     >
                         <img
-                            src="https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/logo%20(2).png"
+                            src="/logo.png"
                             alt="VisualNet Solutions"
                             className="h-10 w-auto"
                         />

@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'robots.txt', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'logo.png', 'icon-192x192.png', 'icon-512x512.png'],
       manifest: {
         name: 'VisualNet Solutions',
         short_name: 'VisualNet',
@@ -18,8 +18,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         icons: [
-          { src: 'https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/icon-192x192%20(2).png', sizes: '192x192', type: 'image/png' },
-          { src: 'https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/icon-512x512%20(2).png', sizes: '512x512', type: 'image/png' }
+          { src: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icon-512x512.png', sizes: '512x512', type: 'image/png' }
         ]
       }
     })

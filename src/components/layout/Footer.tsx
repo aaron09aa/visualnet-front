@@ -9,7 +9,7 @@ const Footer = () => {
                     <div>
                         <div className="flex items-center space-x-3 mb-4">
                             <img
-                                src="https://xyajiczouzenhakumqwa.supabase.co/storage/v1/object/public/Interactiva/logo%20(2).png"
+                                src="/logo.png"
                                 alt="VisualNet Solutions"
                                 className="h-8 w-auto"
                             />

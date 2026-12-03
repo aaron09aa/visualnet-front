@@ -63,7 +63,7 @@ export default function Demo() {
 
   return <div className="vn-demo">
     <a className="demo-skip" href="#demo-main">Saltar al contenido</a>
-    <header className="demo-header"><a href="/demo" aria-label="Visual Net demo, inicio" className="demo-brand"><span aria-hidden="true">VN</span> Visual Net<span className="demo-badge">DEMO</span></a><a href="https://github.com/aaron09aa/visualnet-front">Ver código ↗</a></header>
+    <header className="demo-header"><a href="/demo" aria-label="Visual Net demo, inicio" className="demo-brand"><img src="/logo.png" alt="" width={42} height={42} /> Visual Net<span className="demo-badge">DEMO</span></a><a href="https://github.com/aaron09aa/visualnet-front">Ver código ↗</a></header>
     <main id="demo-main">
       <section className="demo-hero"><p className="demo-eyebrow">Infraestructura conectada. Gestión clara.</p><h1>Del primer contacto<br />a una respuesta confiable.</h1><p>Explora cómo Visual Net organiza consultas y cotizaciones de proyectos de redes.</p><p className="demo-disclaimer">Entorno de demostración con datos ficticios. Todo ocurre en esta pestaña: no se envían correos ni se consultan servicios reales. Recargar restablece la demo.</p><a className="demo-primary" href="#inbox">Explorar la bandeja ↓</a></section>
       <section className="demo-metrics" aria-label="Resumen de la bandeja"><div><strong>{messages.length}</strong><span>Consultas</span></div><div><strong>{messages.filter(m => m.state === 'sent').length}</strong><span>Respondidas</span></div><div><strong>{messages.filter(m => m.state === 'uncertain').length}</strong><span>Por confirmar</span></div></section>
