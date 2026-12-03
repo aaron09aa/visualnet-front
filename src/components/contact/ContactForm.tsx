@@ -113,7 +113,7 @@ const ContactForm = () => {
                         <input
                             type="text"
                             id="contact-name"
-                            name="name"
+                            name="name" maxLength={200}
                             value={data.name}
                             onChange={handleChange}
                             required
@@ -126,7 +126,7 @@ const ContactForm = () => {
                         <input
                             type="email"
                             id="contact-email"
-                            name="email"
+                            name="email" maxLength={320}
                             value={data.email}
                             onChange={handleChange}
                             required
@@ -139,7 +139,7 @@ const ContactForm = () => {
                         <input
                             type="tel"
                             id="contact-phone"
-                            name="phone"
+                            name="phone" maxLength={40}
                             value={data.phone}
                             onChange={handleChange}
                             className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white px-4 py-2 rounded-lg"
@@ -151,7 +151,7 @@ const ContactForm = () => {
                         <input
                             type="text"
                             id="contact-company"
-                            name="company"
+                            name="company" maxLength={200}
                             value={data.company}
                             onChange={handleChange}
                             className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white px-4 py-2 rounded-lg"
@@ -180,7 +180,7 @@ const ContactForm = () => {
                         <label className="block text-gray-700 dark:text-gray-300 mb-2" htmlFor="contact-message">Mensaje *</label>
                         <textarea
                             id="contact-message"
-                            name="message"
+                            name="message" maxLength={10000}
                             value={data.message}
                             onChange={handleChange}
                             required

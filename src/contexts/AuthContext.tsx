@@ -20,6 +20,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         supabase.auth.getSession().then(({ data: { session } }) => {
             setUser(session?.user ?? null);
             setLoading(false);
+        }).catch(() => {
+            setUser(null);
+            setLoading(false);
         });
 
         // Escuchar cambios de autenticación

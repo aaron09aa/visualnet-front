@@ -40,8 +40,8 @@ const Dashboard = () => {
                 totalProjects: projectsCount || 0,
                 recentMessages: recentCount || 0,
             });
-        } catch (error) {
-            console.error('Error al cargar estadísticas:', error);
+        } catch {
+            console.error('Error al cargar estadísticas:');
         } finally {
             setLoading(false);
         }

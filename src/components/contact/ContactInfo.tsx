@@ -5,7 +5,7 @@ const contactInfo = [
     {
         icon: Phone,
         title: 'Teléfono',
-        details: ['+507 6XXX-XXXX', '+507 3XXX-XXXX'],
+        details: ['+507 6433-0634'],
     },
     {
         icon: Mail,
@@ -60,7 +60,7 @@ const ContactInfo = () => {
                                 <h3 className="font-bold text-dark mb-3">{info.title}</h3>
                                 {info.details.map((detail, idx) => (
                                     <p key={idx} className="text-gray-600 text-sm">
-                                        {detail}
+                                        {info.title === 'Teléfono' ? <a href="tel:+50764330634" className="underline underline-offset-4">{detail}</a> : detail}
                                     </p>
                                 ))}
                             </motion.div>
